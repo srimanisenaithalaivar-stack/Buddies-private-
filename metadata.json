@@ -1,0 +1,6 @@
+{
+  "name": "Buddies",
+  "description": "Private, owner-controlled friend-circle messaging application for Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

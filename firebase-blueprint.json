@@ -1,0 +1,312 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted registry of network owner UIDs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "email": { "type": "string", "description": "Verified email of the owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Public owner card and network-wide settings managed solely by the owner.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "UID of the network owner." },
+        "ownerDisplayName": { "type": "string", "description": "Display name of the owner." },
+        "ownerAbout": { "type": "string", "description": "Status message of the owner." },
+        "ownerPhotoBase64": { "type": "string", "description": "Optional compressed avatar of the owner." },
+        "requireCircleForCalls": { "type": "boolean", "description": "Require shared active circle for member-to-member calls." },
+        "allowMediaSharing": { "type": "boolean", "description": "Enable media sharing across permitted chats." },
+        "allowVoiceNotes": { "type": "boolean", "description": "Enable voice note recording." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["ownerUid", "ownerDisplayName", "requireCircleForCalls", "allowMediaSharing", "allowVoiceNotes", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII user profile and circle membership summary.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Authenticated user UID." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "fullName": { "type": "string", "description": "Full name visible to owner and circle members." },
+        "about": { "type": "string", "description": "User status/about text." },
+        "photoBase64": { "type": "string", "description": "Optional compressed profile avatar." },
+        "role": { "type": "string", "enum": ["OWNER", "MEMBER"], "description": "Authoritative role." },
+        "accountStatus": { "type": "string", "enum": ["PENDING", "ACTIVE", "SUSPENDED"], "description": "Owner-controlled account status." },
+        "circleIds": { "type": "array", "description": "Bounded list of active circle IDs assigned by the owner." },
+        "online": { "type": "boolean", "description": "Presence indicator." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Last seen server timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["uid", "displayName", "fullName", "role", "accountStatus", "circleIds", "online", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing phone number and email address.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner user UID." },
+        "countryCode": { "type": "string", "description": "Dial code e.g. +91." },
+        "phoneNumber": { "type": "string", "description": "E.164 formatted phone number." },
+        "email": { "type": "string", "description": "Verified email address." },
+        "emailHash": { "type": "string", "description": "SHA-256 hash of lowercase email." },
+        "phoneVerified": { "type": "boolean", "description": "Phone verification status." },
+        "emailVerified": { "type": "boolean", "description": "Email verification status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["uid", "countryCode", "phoneNumber", "email", "emailHash", "phoneVerified", "emailVerified", "createdAt", "updatedAt"]
+    },
+    "EmailRegistry": {
+      "title": "EmailRegistry",
+      "description": "Uniqueness index keyed by SHA-256 email hash to prevent duplicate email registration without exposing PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID owning this email hash." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Owner-issued private invitation record.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Unique invitation code." },
+        "label": { "type": "string", "description": "Invitee label or phone hint." },
+        "targetCircleIds": { "type": "array", "description": "Circles to pre-assign." },
+        "status": { "type": "string", "enum": ["ACTIVE", "USED", "REVOKED"], "description": "Invitation status." },
+        "createdBy": { "type": "string", "description": "Owner UID." },
+        "claimedBy": { "type": "string", "description": "UID that claimed the invite." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["code", "label", "targetCircleIds", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "FriendCircle": {
+      "title": "FriendCircle",
+      "description": "Owner-managed friend circle.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Circle display name." },
+        "description": { "type": "string", "description": "Optional circle description." },
+        "photoBase64": { "type": "string", "description": "Optional circle icon image." },
+        "ownerId": { "type": "string", "description": "Owner UID." },
+        "memberUids": { "type": "array", "description": "Authorized member UIDs including owner." },
+        "conversationId": { "type": "string", "description": "Linked circle group conversation ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["name", "ownerId", "memberUids", "conversationId", "createdAt", "updatedAt"]
+    },
+    "CircleMembership": {
+      "title": "CircleMembership",
+      "description": "Explicit many-to-many membership link between a user and a friend circle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Member UID." },
+        "circleId": { "type": "string", "description": "Circle ID." },
+        "circleName": { "type": "string", "description": "Circle name snapshot." },
+        "assignedByOwnerId": { "type": "string", "description": "Owner UID who assigned membership." },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVOKED"], "description": "Membership status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["userId", "circleId", "circleName", "assignedByOwnerId", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Authorized owner-direct, peer-direct, or circle-group conversation.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["OWNER_DIRECT", "DIRECT", "CIRCLE_GROUP"], "description": "Conversation type." },
+        "circleId": { "type": "string", "description": "Associated circle ID for CIRCLE_GROUP." },
+        "title": { "type": "string", "description": "Group title for circle conversations." },
+        "participantUids": { "type": "array", "description": "Authorized participant UIDs." },
+        "pinnedByUids": { "type": "array", "description": "UIDs that pinned this chat." },
+        "lastMessageText": { "type": "string", "description": "Preview of last message." },
+        "lastMessageType": { "type": "string", "description": "Type of last message." },
+        "lastMessageSenderId": { "type": "string", "description": "Sender UID of last message." },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Timestamp of last message." },
+        "unreadCounts": { "type": "object", "description": "Map of UID to unread integer count." },
+        "typingUids": { "type": "object", "description": "Map of UID to boolean typing state." },
+        "createdBy": { "type": "string", "description": "Creator UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["type", "participantUids", "pinnedByUids", "lastMessageText", "lastMessageType", "lastMessageSenderId", "unreadCounts", "typingUids", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a conversation with denormalized participantUids.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "description": "Parent conversation ID." },
+        "senderId": { "type": "string", "description": "Author UID." },
+        "senderName": { "type": "string", "description": "Author display name." },
+        "type": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "DOCUMENT", "VOICE", "SYSTEM"], "description": "Message payload type." },
+        "text": { "type": "string", "description": "Message text or caption." },
+        "mediaData": { "type": "string", "description": "Optional base64 media payload." },
+        "mediaName": { "type": "string", "description": "Optional file/media name." },
+        "mediaMime": { "type": "string", "description": "Optional MIME type." },
+        "mediaDurationMs": { "type": "integer", "description": "Optional audio/video duration." },
+        "replyToMessageId": { "type": "string", "description": "Optional replied message ID." },
+        "replyToPreview": { "type": "string", "description": "Optional replied preview text." },
+        "forwarded": { "type": "boolean", "description": "Whether message was forwarded." },
+        "reactions": { "type": "object", "description": "Map of UID to reaction emoji." },
+        "starredByUids": { "type": "array", "description": "UIDs that starred this message." },
+        "readByUids": { "type": "array", "description": "UIDs that read this message." },
+        "deliveredToUids": { "type": "array", "description": "UIDs that received this message." },
+        "edited": { "type": "boolean", "description": "Whether message was edited." },
+        "deleted": { "type": "boolean", "description": "Soft-delete tombstone flag." },
+        "participantUids": { "type": "array", "description": "Denormalized authorized participant UIDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["conversationId", "senderId", "senderName", "type", "text", "forwarded", "reactions", "starredByUids", "readByUids", "deliveredToUids", "edited", "deleted", "participantUids", "createdAt", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC voice or video call signaling session and log.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string", "description": "Caller UID." },
+        "callerName": { "type": "string", "description": "Caller display name." },
+        "calleeId": { "type": "string", "description": "Callee UID." },
+        "calleeName": { "type": "string", "description": "Callee display name." },
+        "callType": { "type": "string", "enum": ["VOICE", "VIDEO"], "description": "Voice or video call." },
+        "status": { "type": "string", "enum": ["RINGING", "ACTIVE", "ENDED", "DECLINED", "MISSED"], "description": "Call lifecycle state." },
+        "participantUids": { "type": "array", "description": "Two authorized UIDs [callerId, calleeId]." },
+        "offerSdp": { "type": "string", "description": "WebRTC SDP offer." },
+        "answerSdp": { "type": "string", "description": "WebRTC SDP answer." },
+        "durationSeconds": { "type": "integer", "description": "Call duration in seconds." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["callerId", "callerName", "calleeId", "calleeName", "callType", "status", "participantUids", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "IceCandidate": {
+      "title": "IceCandidate",
+      "description": "WebRTC ICE candidate exchanged between call participants.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "description": "Sender UID." },
+        "participantUids": { "type": "array", "description": "Authorized call participant UIDs." },
+        "sdpMid": { "type": "string", "description": "SDP media stream ID." },
+        "sdpMLineIndex": { "type": "integer", "description": "SDP m-line index." },
+        "candidate": { "type": "string", "description": "ICE candidate string." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." }
+      },
+      "required": ["senderId", "participantUids", "sdpMid", "sdpMLineIndex", "candidate", "createdAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Per-user appearance and privacy settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK", "AMOLED"], "description": "UI theme mode." },
+        "readReceiptsEnabled": { "type": "boolean", "description": "Show/send read receipts." },
+        "typingIndicatorsEnabled": { "type": "boolean", "description": "Show/send typing indicators." },
+        "notificationsEnabled": { "type": "boolean", "description": "In-app and push notification preference." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["userId", "themeMode", "readReceiptsEnabled", "typingIndicatorsEnabled", "notificationsEnabled", "updatedAt"]
+    },
+    "DeviceToken": {
+      "title": "DeviceToken",
+      "description": "Device FCM token registration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "token": { "type": "string", "description": "FCM token or device registration ID." },
+        "platform": { "type": "string", "description": "Device platform." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["userId", "token", "platform", "updatedAt"]
+    },
+    "UserReport": {
+      "title": "UserReport",
+      "description": "Moderation report submitted to the owner.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "description": "Reporter UID." },
+        "targetUserId": { "type": "string", "description": "Reported user UID." },
+        "reason": { "type": "string", "description": "Reason for report." },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED"], "description": "Report status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update server timestamp." }
+      },
+      "required": ["reporterId", "targetUserId", "reason", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authoritative owner registry."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Public owner identity card and network settings."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles without PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII (phone and email)."
+    },
+    "/emailRegistry/{emailHash}": {
+      "schema": { "$ref": "#/entities/EmailRegistry" },
+      "description": "Email uniqueness check without exposing emails."
+    },
+    "/invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Owner-controlled network invitations."
+    },
+    "/circles/{circleId}": {
+      "schema": { "$ref": "#/entities/FriendCircle" },
+      "description": "Owner-created friend circles."
+    },
+    "/circleMemberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/CircleMembership" },
+      "description": "Many-to-many circle membership links."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Authorized direct and circle conversations."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages inside authorized conversations."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "WebRTC voice and video call signaling."
+    },
+    "/calls/{callId}/iceCandidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidate" },
+      "description": "WebRTC ICE candidates for active calls."
+    },
+    "/userSettings/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Per-user settings."
+    },
+    "/deviceTokens/{userId}": {
+      "schema": { "$ref": "#/entities/DeviceToken" },
+      "description": "Per-user notification device token."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/UserReport" },
+      "description": "Abuse and safety reports for owner review."
+    }
+  }
+}

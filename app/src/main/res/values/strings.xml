@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Buddies</string>
+    <string name="brand_wordmark">BUDDIES</string>
+    <string name="brand_tagline">Your people. Your space.</string>
+    <string name="get_started">Get Started</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="waiting_circle_banner">Waiting for circle assignment — Only your private Owner chat is unlocked.</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_calls">Calls</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_owner">Owner</string>
+    <string name="cd_buddies_logo">Buddies app logo</string>
+    <string name="cd_welcome_illustration">Buddies private circles illustration</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_attach">Attach media or document</string>
+    <string name="cd_voice_note">Record voice note</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_voice_call">Start voice call</string>
+    <string name="cd_video_call">Start video call</string>
+</resources>
