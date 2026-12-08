@@ -28,7 +28,7 @@ jobs:
           SHA_PATH="apk-distribution/app-debug.apk.sha256"
 
           if [ ! -f "$APK_PATH" ] || [ ! -s "$APK_PATH" ]; then
-            echo "::error::Missing or empty APK at $APK_PATH"
+            echo "::error::Missing or empty APK at $APK_PATH. AI Studio web Push-to-GitHub skips large .apk binaries (~67 MB). Export the project ZIP or download apk-distribution/app-debug.apk from AI Studio and either push it with Git or upload it directly to GitHub Releases."
             exit 1
           fi
 
